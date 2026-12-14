@@ -1,49 +1,24 @@
-#include "cli-menu.hpp"
-#include "kmz-cpm.hpp"
-
-void displayXMLErrorMessage() {
-  if (kmzcpm::xml::Parser::isError()) {
-    cm::Console::logUnderlineString(
-      "STATUS\n",
-      cm::COLORS_SET[cm::RED]
-    );
-
-    cm::Console::logItalicString(
-      kmzcpm::xml::Parser::getStatusMessage(),
-      cm::COLORS_SET[cm::RED]
-    );
-  }
-}
+#include "cli-xml/cli-xml.hpp"
+#include "cli-kml/cli-kml.hpp"
+#include "cli-txt/cli-txt.hpp"
+#include "cli-csv/cli-csv.hpp"
 
 int main(int argc, char *argv[]) {
 
-  cm::Program<cm::Word> *cli_kmzcpm = cm::Program<cm::Word>::create(
+  cm::Program<bool, bool> *cli_kmzcpm = cm::Program<bool, bool>::create(
     "kmzcpm",
     cm::ProgramAbout(
       "Google Earth assisting software to manipulate KML/KMZ files",
       "Boston Sinaga",
       "https://github.com/bostonsinaga/kmz-cpm",
       cm::ProgramVersion(2, 0, 0)
-    ),
-    [](cm::Command *command)->cm::COMMAND_CALLBACK_CODE {
-
-      kmzcpm::xml::Node *root = kmzcpm::xml::Parser::build(cm::Data::getWord(command));
-      size_t num = 0;
-
-      if (root) {
-        root->traverse(kmzcpm::xml::Node::RIGHT, [&](kmzcpm::xml::Node *current)->bool {
-          num++;
-          return true;
-        });
-
-        displayXMLErrorMessage();
-        root->annihilate();
-      }
-
-      std::cout << "NUMBER OF NODES: " << num << std::endl;
-      return cm::COMMAND_CALLBACK_DONE;
-    }
+    )
   );
+
+  install_cli_xml(cli_kmzcpm);
+  install_cli_kml(cli_kmzcpm);
+  install_cli_txt(cli_kmzcpm);
+  install_cli_csv(cli_kmzcpm);
 
   cli_kmzcpm->run(argc, argv);
   return 0;
